@@ -27,18 +27,28 @@
                     <!-- NAMA PERUSAHAAN -->
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><i class="bi bi-building me-2"></i>Nama Perusahaan</label>
-                        <div class="dropdown" id="searchableCompanyDropdown">
-                            <input type="text" class="form-select text-start" id="companySelectBtn" data-bs-toggle="dropdown" aria-expanded="false" readonly placeholder="Pilih Perusahaan..." style="cursor: pointer;">
-                            <input type="hidden" name="company" id="company">
-                            <div class="dropdown-menu p-3" style="width: 100%; min-width: 250px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
-                                <input type="text" class="form-control form-control-sm mb-2" id="companySearchInput" placeholder="Cari perusahaan...">
-                                <div style="max-height: 200px; overflow-y: auto;" id="companyOptionsList">
-                                    @foreach ($companies as $company)
-                                        <button class="dropdown-item company-option-item text-start py-2" type="button" data-value="{{ $company->nama_perusahaan }}">{{ $company->nama_perusahaan }}</button>
-                                    @endforeach
+                        @if($user && $user->id_perusahaan)
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0" style="border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                    <i class="bi bi-lock-fill text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control bg-light border-start-0 text-dark" id="companySelectBtn" value="{{ $user->perusahaan->nama_perusahaan }}" readonly style="border-top-right-radius: 8px; border-bottom-right-radius: 8px; cursor: not-allowed; font-weight: 500;">
+                            </div>
+                            <input type="hidden" name="company" id="company" value="{{ $user->perusahaan->nama_perusahaan }}">
+                        @else
+                            <div class="dropdown" id="searchableCompanyDropdown">
+                                <input type="text" class="form-select text-start" id="companySelectBtn" data-bs-toggle="dropdown" aria-expanded="false" readonly placeholder="Pilih Perusahaan..." style="cursor: pointer;">
+                                <input type="hidden" name="company" id="company">
+                                <div class="dropdown-menu p-3" style="width: 100%; min-width: 250px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+                                    <input type="text" class="form-control form-control-sm mb-2" id="companySearchInput" placeholder="Cari perusahaan...">
+                                    <div style="max-height: 200px; overflow-y: auto;" id="companyOptionsList">
+                                        @foreach ($companies as $company)
+                                            <button class="dropdown-item company-option-item text-start py-2" type="button" data-value="{{ $company->nama_perusahaan }}">{{ $company->nama_perusahaan }}</button>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
 
                     <!-- KAPAL -->
@@ -77,13 +87,13 @@
                 <div class="mb-4">
                     <!-- SISA KEMARIN -->
                     <div class="mb-4">
-                        <label for="fo_sisa_kemarin" class="form-label fw-bold"><i class="bi bi-arrow-left me-1"></i>Sisa Kemarin (L)</label>
+                        <label for="fo_sisa_kemarin" class="form-label fw-bold"><i class="bi bi-arrow-left me-1"></i>Sisa Kemarin (Liter)</label>
                         <input type="number" class="form-control" id="fo_sisa_kemarin" name="fo_sisa_kemarin" value="0" min="0" required>
                     </div>
 
                     <!-- PENGGUNAAN -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold text-dark d-block"><i class="bi bi-activity me-1"></i>Penggunaan (L)</label>
+                        <label class="form-label fw-bold text-dark d-block"><i class="bi bi-activity me-1"></i>Penggunaan (Liter)</label>
                         <div class="row g-3">
                             <div class="col-md-3">
                                 <label for="fo_motor_induk" class="form-label small text-muted">Mesin Induk</label>
@@ -106,19 +116,19 @@
 
                     <!-- SISA SEKARANG -->
                     <div class="mb-4">
-                        <label for="fo_sisa_sekarang" class="form-label fw-bold"><i class="bi bi-clock me-1"></i>Sisa Sekarang (L)</label>
+                        <label for="fo_sisa_sekarang" class="form-label fw-bold"><i class="bi bi-clock me-1"></i>Sisa Sekarang (Liter)</label>
                         <input type="number" class="form-control" id="fo_sisa_sekarang" name="fo_sisa_sekarang" value="0" min="0" required>
                     </div>
 
                     <!-- DITAMBAH -->
                     <div class="mb-4">
-                        <label for="fo_ditambah" class="form-label fw-bold"><i class="bi bi-plus-circle me-1"></i>Ditambah (L)</label>
+                        <label for="fo_ditambah" class="form-label fw-bold"><i class="bi bi-plus-circle me-1"></i>Ditambah (Liter)</label>
                         <input type="number" class="form-control" id="fo_ditambah" name="fo_ditambah" value="0" min="0" required>
                     </div>
 
                     <!-- JUMLAH SEKARANG -->
                     <div class="mb-4">
-                        <label for="fo_jumlah_sekarang" class="form-label fw-bold text-pertamina-red"><i class="bi bi-check2-circle me-1"></i>Jumlah Sekarang (L)</label>
+                        <label for="fo_jumlah_sekarang" class="form-label fw-bold text-pertamina-red"><i class="bi bi-check2-circle me-1"></i>Jumlah Sekarang (Liter)</label>
                         <input type="number" class="form-control fw-bold" id="fo_jumlah_sekarang" name="fo_jumlah_sekarang" value="0" min="0" required>
                     </div>
                 </div>

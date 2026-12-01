@@ -92,9 +92,11 @@
             const counters = document.querySelectorAll('.stat-value-animate');
             counters.forEach(counter => {
                 const targetText = counter.getAttribute('data-target');
-                const isFloat = targetText.includes('.') || targetText.includes(',');
+                if (!targetText) return;
                 
+                const isFloat = targetText.includes(',');
                 let target = parseFloat(targetText.replace(/\./g, '').replace(/,/g, '.'));
+                if (isNaN(target)) target = 0;
                 let start = 0;
                 const duration = 1500; // ms
                 const startTime = performance.now();
@@ -109,9 +111,9 @@
                     
                     let displayValue = '';
                     if (isFloat) {
-                        displayValue = Math.floor(current).toLocaleString('id-ID');
+                        displayValue = current.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
                     } else {
-                        displayValue = Math.floor(current);
+                        displayValue = Math.floor(current).toLocaleString('id-ID');
                     }
                     
                     if (suffixEl) {

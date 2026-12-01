@@ -127,7 +127,7 @@
                                     <br><small class="badge bg-light text-dark mt-1">{{ $ship->kode_vessel }}</small>
                                 </td>
                                 <td>{{ $ship->depot_name }}</td>
-                                <td class="text-end fw-bold text-pertamina-red">{{ number_format($ship->fo_total, 0, ',', '.') }} L</td>
+                                <td class="text-end fw-bold text-pertamina-red">{{ number_format($ship->fo_total, 0, ',', '.') }} Liter</td>
                                 <td class="text-center">
                                     <div class="d-flex gap-1 justify-content-center">
                                         <button class="btn btn-sm btn-outline-primary px-2 btn-recap-logbook" title="Rekapan Logbook (Mata)" data-vessel="{{ $ship->kode_vessel }}" data-kapal="{{ $ship->nama_kapal }}" data-perusahaan="{{ $ship->pt_name }}" data-ftit="{{ $ship->depot_name }}">
@@ -182,7 +182,7 @@
                                     <br><small class="badge bg-light text-dark mt-1">{{ $row['vessel_code'] }}</small>
                                 </td>
                                 <td>{{ $row['depot_name'] }}</td>
-                                <td class="text-end fw-bold text-pertamina-red">{{ number_format($row['total_fo'], 0, ',', '.') }} L</td>
+                                <td class="text-end fw-bold text-pertamina-red">{{ number_format($row['total_fo'], 0, ',', '.') }} Liter</td>
                                 <td class="text-center">
                                     @if ($row['pdf'])
                                         <div class="d-flex justify-content-center gap-1">
@@ -390,23 +390,23 @@
                         <td class="text-center fw-semibold" style="background-color: #fdfdfd; font-size: 0.72rem;">${log.tanggal}</td>
                         
                         <!-- MANUAL -->
-                        <td class="text-end ${classDiscrepancyKemarin}" style="font-size: 0.72rem;">${log.manual_kemarin.toLocaleString('id-ID')} L</td>
-                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_induk > 0 ? log.manual_induk.toLocaleString('id-ID') + ' L' : '—'}</td>
-                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_bantu > 0 ? log.manual_bantu.toLocaleString('id-ID') + ' L' : '—'}</td>
-                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_lain > 0 ? log.manual_lain.toLocaleString('id-ID') + ' L' : '—'}</td>
-                        <td class="text-end fw-semibold text-dark" style="font-size: 0.72rem;">${log.manual_total_penggunaan.toLocaleString('id-ID')} L</td>
-                        <td class="text-end ${classDiscrepancySisa}" style="font-size: 0.72rem;">${log.manual_sekarang.toLocaleString('id-ID')} L</td>
-                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_tambah.toLocaleString('id-ID')} L</td>
-                        <td class="text-end ${classDiscrepancyJumlah}" style="font-size: 0.72rem;">${log.manual_jumlah.toLocaleString('id-ID')} L</td>
+                        <td class="text-end ${classDiscrepancyKemarin}" style="font-size: 0.72rem;">${log.manual_kemarin.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_induk > 0 ? log.manual_induk.toLocaleString('id-ID') + ' Liter' : '—'}</td>
+                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_bantu > 0 ? log.manual_bantu.toLocaleString('id-ID') + ' Liter' : '—'}</td>
+                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_lain > 0 ? log.manual_lain.toLocaleString('id-ID') + ' Liter' : '—'}</td>
+                        <td class="text-end fw-semibold text-dark" style="font-size: 0.72rem;">${log.manual_total_penggunaan.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end ${classDiscrepancySisa}" style="font-size: 0.72rem;">${log.manual_sekarang.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end text-muted" style="font-size: 0.72rem;">${log.manual_tambah.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end ${classDiscrepancyJumlah}" style="font-size: 0.72rem;">${log.manual_jumlah.toLocaleString('id-ID')} Liter</td>
                         
                         <!-- SYSTEM -->
-                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_kemarin.toLocaleString('id-ID')} L</td>
-                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_total_penggunaan.toLocaleString('id-ID')} L</td>
-                        <td class="text-end bg-success-subtle ${sysSisaTextClass}" style="font-size: 0.72rem;">${log.sys_sisa_sekarang.toLocaleString('id-ID')} L ${exclamationIconSisa}</td>
-                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_tambah.toLocaleString('id-ID')} L</td>
-                        <td class="text-end bg-success-subtle ${sysJumlahTextClass}" style="font-size: 0.72rem;">${log.sys_jumlah_sekarang.toLocaleString('id-ID')} L ${exclamationIconJumlah}</td>
+                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_kemarin.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_total_penggunaan.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end bg-success-subtle ${sysSisaTextClass}" style="font-size: 0.72rem;">${log.sys_sisa_sekarang.toLocaleString('id-ID')} Liter ${exclamationIconSisa}</td>
+                        <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">${log.sys_tambah.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end bg-success-subtle ${sysJumlahTextClass}" style="font-size: 0.72rem;">${log.sys_jumlah_sekarang.toLocaleString('id-ID')} Liter ${exclamationIconJumlah}</td>
                         
-                        <td class="text-end ${log.row_selisih > 0 ? 'bg-danger-subtle text-danger fw-bold' : 'bg-success-subtle text-success'}" style="font-size: 0.72rem;">${log.row_selisih.toLocaleString('id-ID')} L</td>
+                        <td class="text-end ${log.row_selisih > 0 ? 'bg-danger-subtle text-danger fw-bold' : 'bg-success-subtle text-success'}" style="font-size: 0.72rem;">${log.row_selisih.toLocaleString('id-ID')} Liter</td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -558,22 +558,22 @@
                 html += `
                     <tr>
                         <td>${log.tanggal}</td>
-                        <td class="text-end">${log.manual_kemarin.toLocaleString('id-ID')} L</td>
+                        <td class="text-end">${log.manual_kemarin.toLocaleString('id-ID')} Liter</td>
                         <td class="text-end">${log.manual_induk > 0 ? log.manual_induk.toLocaleString('id-ID') : '—'}</td>
                         <td class="text-end">${log.manual_bantu > 0 ? log.manual_bantu.toLocaleString('id-ID') : '—'}</td>
                         <td class="text-end">${log.manual_lain > 0 ? log.manual_lain.toLocaleString('id-ID') : '—'}</td>
-                        <td class="text-end fw-semibold">${log.manual_total_penggunaan.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.manual_sekarang.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.manual_tambah.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.manual_jumlah.toLocaleString('id-ID')} L</td>
+                        <td class="text-end fw-semibold">${log.manual_total_penggunaan.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.manual_sekarang.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.manual_tambah.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.manual_jumlah.toLocaleString('id-ID')} Liter</td>
                         
-                        <td class="text-end">${log.sys_kemarin.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.sys_total_penggunaan.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.sys_sisa_sekarang.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.sys_tambah.toLocaleString('id-ID')} L</td>
-                        <td class="text-end">${log.sys_jumlah_sekarang.toLocaleString('id-ID')} L</td>
+                        <td class="text-end">${log.sys_kemarin.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.sys_total_penggunaan.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.sys_sisa_sekarang.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.sys_tambah.toLocaleString('id-ID')} Liter</td>
+                        <td class="text-end">${log.sys_jumlah_sekarang.toLocaleString('id-ID')} Liter</td>
                         
-                        <td class="text-end ${cellSelisihClass}">${log.row_selisih.toLocaleString('id-ID')} L</td>
+                        <td class="text-end ${cellSelisihClass}">${log.row_selisih.toLocaleString('id-ID')} Liter</td>
                     </tr>
                 `;
             });
@@ -683,7 +683,7 @@
                 const name = tr.getAttribute('data-kapal');
                 const code = tr.getAttribute('data-vessel');
                 const ftit = tr.getAttribute('data-ftit');
-                const total = tr.cells[3] ? tr.cells[3].textContent.trim() : '0 L';
+                const total = tr.cells[3] ? tr.cells[3].textContent.trim() : '0 Liter';
                 if (company) {
                     csv += `"${company}","${name}","${code}","${ftit}","${total}"\n`;
                 }

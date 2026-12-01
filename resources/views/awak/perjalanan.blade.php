@@ -20,28 +20,28 @@
     <div class="col-md-6 col-lg-3">
         <div class="card-modern stat-card">
             <div class="stat-label">Total Pelayaran</div>
-            <div class="stat-value">{{ $perjalanan->count() }}</div>
+            <div class="stat-value">{{ $perjalanan->count() }} <small class="text-muted" style="font-size:0.8rem">Pelayaran</small></div>
             <small class="text-muted">Total penugasan</small>
         </div>
     </div>
     <div class="col-md-6 col-lg-3">
         <div class="card-modern stat-card stat-green">
             <div class="stat-label">Selesai</div>
-            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Selesai')->count() }}</div>
+            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Selesai')->count() }} <small class="text-muted" style="font-size:0.8rem">Pelayaran</small></div>
             <small class="text-muted">Pelayaran selesai</small>
         </div>
     </div>
     <div class="col-md-6 col-lg-3">
         <div class="card-modern stat-card stat-blue">
             <div class="stat-label">Berlangsung</div>
-            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Berlangsung')->count() }}</div>
+            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Berlangsung')->count() }} <small class="text-muted" style="font-size:0.8rem">Pelayaran</small></div>
             <small class="text-muted">Pelayaran aktif</small>
         </div>
     </div>
     <div class="col-md-6 col-lg-3">
         <div class="card-modern stat-card stat-yellow">
             <div class="stat-label">Terjadwal</div>
-            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Terjadwal')->count() }}</div>
+            <div class="stat-value">{{ $perjalanan->where('statusPerjalanan.nama_status', 'Terjadwal')->count() }} <small class="text-muted" style="font-size:0.8rem">Pelayaran</small></div>
             <small class="text-muted">Pelayaran mendatang</small>
         </div>
     </div>

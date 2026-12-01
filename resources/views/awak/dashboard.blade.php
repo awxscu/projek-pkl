@@ -4,58 +4,68 @@
 @section('navbar') @include('partials.navbar-awak') @endsection
 
 @section('content')
+@php
+    $formattedLogbookCount = number_format($logbookYearCount, 0, ',', '.');
+    $formattedTotalDays = number_format($totalDaysSinceJan1, 0, ',', '.');
+    $formattedTotalBBM = (floor($totalBBM) == $totalBBM) ? number_format($totalBBM, 0, ',', '.') : number_format($totalBBM, 2, ',', '.');
+@endphp
 <div class="welcome-banner mb-4">
     <h4 class="mb-0" id="welcomeGreetingTitle">Selamat Datang, {{ $user->nama_user }}</h4>
     <p class="mb-0 mt-2 opacity-90" id="welcomeGreetingSubtitle">Semoga pelayaran kapal <strong>{{ $vessel->nama_kapal }}</strong> hari ini berjalan aman, lancar, dan selalu mengutamakan keselamatan kerja!</p>
 </div>
 
-<div class="row g-4 mb-4">
-    <!-- LEFT SIDE: STAT CARDS & QUICK ACTION -->
-    <div class="col-lg-8">
-        <div class="row g-3 mb-3">
-            <div class="col-md-6">
-                <div class="card-modern stat-card h-100">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div><div class="stat-label">Logbook Terisi Sampai {{ $todayFormatted }}</div><div class="stat-value stat-value-animate" data-target="{{ $logbookYearCount }}">{{ $logbookYearCount }} <small class="text-muted" style="font-size:0.8rem">/ {{ $totalDaysSinceJan1 }}</small></div></div>
-                        <div class="stat-icon bg-pertamina-blue text-white"><i class="bi bi-journal-text"></i></div>
+<div class="row g-4 mb-4 align-items-stretch">
+    <!-- LEFT SIDE: STAT CARDS STACKED -->
+    <div class="col-lg-5 col-md-6">
+        <div class="d-flex flex-column gap-3 h-100">
+            <!-- Stat Card 1 -->
+            <div class="card-modern stat-card flex-grow-1 d-flex align-items-center">
+                <div class="d-flex justify-content-between align-items-center w-100" style="padding: 0.5rem 0.25rem;">
+                    <div>
+                        <div class="stat-label">Logbook Terisi Sampai {{ $todayFormatted }}</div>
+                        <div class="stat-value stat-value-animate" data-target="{{ $formattedLogbookCount }}">{{ $formattedLogbookCount }} <small class="text-muted" style="font-size:0.8rem">/ {{ $formattedTotalDays }} Logbook</small></div>
                     </div>
+                    <div class="stat-icon bg-pertamina-blue text-white"><i class="bi bi-journal-text"></i></div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="card-modern stat-card stat-orange h-100">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div><div class="stat-label">Total Pemakaian BBM</div><div class="stat-value stat-value-animate" data-target="{{ $totalBBM }}">{{ $totalBBM }} <small class="text-muted" style="font-size:0.8rem">L</small></div></div>
-                        <div class="stat-icon" style="background:#ffedd5;color:#ea580c"><i class="bi bi-fuel-pump"></i></div>
+            <!-- Stat Card 2 -->
+            <div class="card-modern stat-card stat-orange flex-grow-1 d-flex align-items-center">
+                <div class="d-flex justify-content-between align-items-center w-100" style="padding: 0.5rem 0.25rem;">
+                    <div>
+                        <div class="stat-label">Total Pemakaian BBM</div>
+                        <div class="stat-value stat-value-animate" data-target="{{ $formattedTotalBBM }}">{{ $formattedTotalBBM }} <small class="text-muted" style="font-size:0.8rem">Liter</small></div>
                     </div>
+                    <div class="stat-icon" style="background:#ffedd5;color:#ea580c"><i class="bi bi-fuel-pump"></i></div>
                 </div>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-12">
-                <a href="{{ route('logbook.create') }}" class="quick-action-card d-flex align-items-center justify-content-between p-4 text-decoration-none">
-                    <div class="d-flex align-items-center gap-3">
-                        <i class="bi bi-pencil-square fs-3 text-white"></i>
-                        <div class="text-start">
-                            <h5 class="mb-1 fw-bold text-white">Tulis Logbook Baru</h5>
-                            <p class="mb-0 text-white opacity-80 small">Input pemakaian BBM hari ini</p>
-                        </div>
-                    </div>
-                    <i class="bi bi-chevron-right text-white opacity-85"></i>
-                </a>
             </div>
         </div>
     </div>
 
-    <!-- RIGHT SIDE: DONUT CHART -->
-    <div class="col-lg-4">
-        <div class="card-modern chart-card h-100 p-3 d-flex flex-column justify-content-center text-center">
-            <div class="mb-2">
-                <div class="chart-title fw-bold" style="font-size: 0.9rem;"><i class="bi bi-pie-chart-fill me-1 text-pertamina-blue"></i> Persentase Kepatuhan</div>
-                <div class="chart-subtitle text-muted mb-0" style="font-size: 0.72rem; line-height: 1.2;">Rasio keterisian logbook </div>
-            </div>
-            <div class="chart-container position-relative" style="width: 100%; height: 130px; margin: 0 auto;">
-                <canvas id="crewDonutChart"></canvas>
+    <!-- RIGHT SIDE: CHART CARD -->
+    <div class="col-lg-7 col-md-6">
+        <div class="card-modern chart-card h-100 p-4 d-flex flex-column justify-content-center">
+            <div class="row align-items-center">
+                <div class="col-sm-6 text-start mb-3 mb-sm-0">
+                    <div class="chart-title fw-bold mb-2" style="font-size: 1.25rem;"><i class="bi bi-pie-chart-fill me-1 text-pertamina-blue"></i> Persentase Kepatuhan</div>
+                    <div class="chart-subtitle text-muted mb-3" style="font-size: 0.95rem; line-height: 1.4;">Rasio keterisian logbook harian kapal Anda</div>
+                    
+                    <!-- CUSTOM HTML LEGEND -->
+                    <div class="d-flex flex-column gap-2 mt-2">
+                        <div class="d-flex align-items-center gap-2" style="font-size: 0.88rem; font-weight: 600;">
+                            <span class="d-inline-block" style="width: 12px; height: 12px; border-radius: 4px; background-color: #0057B8;"></span>
+                            <span class="text-dark">Sudah Mengisi</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2" style="font-size: 0.88rem; font-weight: 600;">
+                            <span class="d-inline-block" style="width: 12px; height: 12px; border-radius: 4px; background-color: #cbd5e1;"></span>
+                            <span class="text-muted">Belum Mengisi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="chart-container position-relative" style="width: 100%; height: 190px; margin: 0 auto;">
+                        <canvas id="crewDonutChart"></canvas>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -82,15 +92,18 @@
                     @php
                         $fo = $log->detailPemakaians->where('id_jenis', 2)->first() ?? new \App\Models\DetailPemakaian();
                         $fo_cons = $fo->motor_induk + $fo->motor_bantu + $fo->lain_lain;
+                        $formattedFoCons = (floor($fo_cons) == $fo_cons) ? number_format($fo_cons, 0, ',', '.') : number_format($fo_cons, 2, ',', '.');
+                        $fo_sekarang = $fo->jumlah_sekarang ?: 0;
+                        $formattedFoSekarang = (floor($fo_sekarang) == $fo_sekarang) ? number_format($fo_sekarang, 0, ',', '.') : number_format($fo_sekarang, 2, ',', '.');
                     @endphp
                     <tr>
                         <td>{{ $log->tanggal_pencataan->format('d/m/Y') }}</td>
                         <td><strong>{{ $log->kapal->nama_kapal ?? $log->kode_vessel }}</strong></td>
                         <td>
-                            <span class="badge bg-danger">FO: {{ $fo_cons }} L</span>
+                            <span class="badge bg-danger">FO: {{ $formattedFoCons }} Liter</span>
                         </td>
                         <td>
-                            <strong>{{ $fo->jumlah_sekarang ?: 0 }} L</strong>
+                            <strong>{{ $formattedFoSekarang }} Liter</strong>
                         </td>
                         <td>{{ $log->catatan ?: '—' }}</td>
                     </tr>
@@ -165,11 +178,13 @@ document.addEventListener('DOMContentLoaded', function() {
             maintainAspectRatio: false, 
             cutout: '70%',
             plugins: { 
-                legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10, weight: '600' } } },
+                legend: { display: false },
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return ' ' + context.label + ': ' + context.raw + '%';
+                            var rawVal = context.raw;
+                            var formattedVal = (Math.floor(rawVal) === rawVal) ? rawVal.toLocaleString('id-ID') : rawVal.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+                            return ' ' + context.label + ': ' + formattedVal + '%';
                         }
                     }
                 }
@@ -183,11 +198,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     ctx = chart.ctx;
                 ctx.restore();
                 
-                ctx.font = "bold 20px sans-serif";
+                ctx.font = "bold 30px sans-serif";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = "#0057B8";
                 
-                var text = chart.data.datasets[0].data[0] + "%";
+                var rawVal = chart.data.datasets[0].data[0];
+                var text = (Math.floor(rawVal) === rawVal) ? rawVal.toLocaleString('id-ID') : rawVal.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+                text += "%";
                 var chartArea = chart.chartArea;
                 if (chartArea) {
                     var textX = Math.round((chartArea.left + chartArea.right - ctx.measureText(text).width) / 2);

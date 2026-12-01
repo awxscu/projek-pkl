@@ -16,6 +16,11 @@
             <label class="form-label fw-semibold mb-1" style="font-size: 0.85rem;">Pilih Bulan</label>
             <select class="form-select" name="month" style="height: 38px; font-size: 0.875rem;">
                 @php
+                    if (!function_exists('formatNum')) {
+                        function formatNum($val) {
+                            return (floor($val) == $val) ? number_format($val, 0, ',', '.') : number_format($val, 2, ',', '.');
+                        }
+                    }
                     $months = [
                         1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
                         5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
@@ -126,9 +131,9 @@
                         <td>
                             @if ($ship->logbooks_count > 0)
                                 @if ($ship->total_discrepancy > 0)
-                                    <span class="badge bg-danger text-white"><i class="bi bi-exclamation-triangle-fill me-1"></i>Selisih {{ number_format($ship->total_discrepancy) }} L</span>
+                                    <span class="badge bg-danger text-white"><i class="bi bi-exclamation-triangle-fill me-1"></i>Selisih {{ formatNum($ship->total_discrepancy) }} Liter</span>
                                 @else
-                                    <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>Sesuai (0 L)</span>
+                                    <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>Sesuai (0 Liter)</span>
                                 @endif
                             @else
                                 <span class="text-muted">—</span>
@@ -261,52 +266,52 @@
                                         <!-- MANUAL COLUMNS -->
                                         <!-- Sisa Kemarin (Manual) -->
                                         <td class="text-end @if($has_discrepancy_kemarin) bg-danger-subtle text-danger fw-bold @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($fo->sisa_kemarin ?: 0) }} L
+                                            {{ formatNum($fo->sisa_kemarin ?: 0) }} Liter
                                         </td>
                                         <!-- Penggunaan (Manual) -->
-                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->motor_induk > 0 ? number_format($fo->motor_induk) . ' L' : '—' }}</td>
-                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->motor_bantu > 0 ? number_format($fo->motor_bantu) . ' L' : '—' }}</td>
-                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->lain_lain > 0 ? number_format($fo->lain_lain) . ' L' : '—' }}</td>
+                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->motor_induk > 0 ? formatNum($fo->motor_induk) . ' Liter' : '—' }}</td>
+                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->motor_bantu > 0 ? formatNum($fo->motor_bantu) . ' Liter' : '—' }}</td>
+                                        <td class="text-end text-muted" style="font-size: 0.72rem;">{{ $fo->lain_lain > 0 ? formatNum($fo->lain_lain) . ' Liter' : '—' }}</td>
                                         <!-- Total Penggunaan (Manual) -->
                                         <td class="text-end fw-semibold text-dark" style="font-size: 0.72rem;">
-                                            {{ number_format($total_penggunaan) }} L
+                                            {{ formatNum($total_penggunaan) }} Liter
                                         </td>
                                         <!-- Sisa Sekarang (Manual) -->
                                         <td class="text-end @if($has_discrepancy_sisa) bg-danger-subtle text-danger fw-bold @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($fo->sisa_sekarang ?: 0) }} L
+                                            {{ formatNum($fo->sisa_sekarang ?: 0) }} Liter
                                         </td>
                                         <!-- Ditambah (Manual) -->
                                         <td class="text-end text-muted" style="font-size: 0.72rem;">
-                                            {{ number_format($fo->ditambah ?: 0) }} L
+                                            {{ formatNum($fo->ditambah ?: 0) }} Liter
                                         </td>
                                         <!-- Jumlah Sekarang (Manual) -->
                                         <td class="text-end @if($has_discrepancy_jumlah) bg-danger-subtle text-danger fw-bold @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($fo->jumlah_sekarang ?: 0) }} L
+                                            {{ formatNum($fo->jumlah_sekarang ?: 0) }} Liter
                                         </td>
 
                                         <!-- SYSTEM COLUMNS -->
                                         <!-- Sisa Kemarin (Sistem) -->
                                         <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
-                                            {{ number_format($sys_kemarin) }} L
+                                            {{ formatNum($sys_kemarin) }} Liter
                                         </td>
                                         <!-- Total Penggunaan (Sistem) -->
                                         <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
-                                            {{ number_format($sys_penggunaan) }} L
+                                            {{ formatNum($sys_penggunaan) }} Liter
                                         </td>
                                         <!-- Sisa Sekarang (Sistem) -->
                                         <td class="text-end bg-success-subtle @if($has_discrepancy_sisa) text-danger fw-bold @else text-success fw-semibold @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($sys_sisa_sekarang) }} L
+                                            {{ formatNum($sys_sisa_sekarang) }} Liter
                                             @if($has_discrepancy_sisa)
                                                 <i class="bi bi-exclamation-circle-fill ms-1" style="font-size: 0.75rem;"></i>
                                             @endif
                                         </td>
                                         <!-- Ditambah (Sistem) -->
                                         <td class="text-end bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
-                                            {{ number_format($fo->ditambah ?: 0) }} L
+                                            {{ formatNum($fo->ditambah ?: 0) }} Liter
                                         </td>
                                         <!-- Jumlah Sekarang (Sistem) -->
                                         <td class="text-end bg-success-subtle @if($has_discrepancy_jumlah) text-danger fw-bold @else text-success fw-semibold @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($sys_jumlah_sekarang) }} L
+                                            {{ formatNum($sys_jumlah_sekarang) }} Liter
                                             @if($has_discrepancy_jumlah)
                                                 <i class="bi bi-exclamation-circle-fill ms-1" style="font-size: 0.75rem;"></i>
                                             @endif
@@ -316,7 +321,7 @@
                                             $row_selisih = abs(($fo->sisa_sekarang ?: 0) - $sys_sisa_sekarang) + abs(($fo->jumlah_sekarang ?: 0) - $sys_jumlah_sekarang);
                                         @endphp
                                         <td class="text-end @if($row_selisih > 0) bg-danger-subtle text-danger fw-bold @else bg-success-subtle text-success @endif" style="font-size: 0.72rem;">
-                                            {{ number_format($row_selisih) }} L
+                                            {{ formatNum($row_selisih) }} Liter
                                         </td>
 
                                         @php

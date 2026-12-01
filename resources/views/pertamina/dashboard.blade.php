@@ -15,14 +15,80 @@
         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
     ];
+    $unfilledShips = $ships->filter(fn($ship) => $ship->logbooks_count == 0);
 @endphp
+
+@if ($unfilledShips->isNotEmpty())
+<style>
+    @keyframes alertPulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.22); opacity: 0.9; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes alertGlow {
+        0% { box-shadow: 0 4px 15px rgba(227, 30, 36, 0.15), 0 0 0 0 rgba(227, 30, 36, 0.3); }
+        70% { box-shadow: 0 4px 15px rgba(227, 30, 36, 0.15), 0 0 0 10px rgba(227, 30, 36, 0); }
+        100% { box-shadow: 0 4px 15px rgba(227, 30, 36, 0.15), 0 0 0 0 rgba(227, 30, 36, 0); }
+    }
+    .pulsing-alert-container {
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 2px solid var(--pertamina-red) !important;
+        animation: alertGlow 2s infinite;
+        transition: all 0.3s ease;
+    }
+</style>
+<div class="alert alert-danger border-0 p-0 mb-4 pulsing-alert-container" role="alert">
+    <!-- Collapsible Header trigger -->
+    <div id="unfilledShipsHeader" class="d-flex align-items-center justify-content-between p-3" style="background: linear-gradient(135deg, var(--pertamina-red) 0%, #b31015 100%); cursor: pointer; user-select: none;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-white fs-3 d-flex align-items-center">
+                <i class="bi bi-exclamation-octagon-fill text-white" style="animation: alertPulse 1.2s infinite; display: inline-block;"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0" style="font-family: 'Poppins', sans-serif; letter-spacing: 0.5px;">Pemberitahuan Kritis: Kapal Belum Melapor</h6>
+                <small class="text-white-50" style="font-size: 0.82rem; font-weight: 500;">Terdapat <strong>{{ $unfilledShips->count() }} kapal</strong> yang belum melakukan pengisian logbook pada bulan ini. Klik untuk melihat rincian kapal.</small>
+            </div>
+        </div>
+        <div class="text-white">
+            <i id="unfilledShipsChevron" class="bi bi-chevron-down fs-5" style="transition: transform 0.2s; display: inline-block;"></i>
+        </div>
+    </div>
+    
+    <!-- Collapsible Body -->
+    <div class="collapse" id="unfilledShipsCollapse">
+        <div class="p-3 border-top" style="background-color: #fff5f5;">
+            <p class="text-muted small mb-3" style="font-size: 0.85rem; line-height: 1.6;">
+                Daftar kapal berikut belum melakukan pengisian logbook pada periode <strong>{{ $months[$c2_month] }} {{ $c2_year }}</strong>. Klik kembali spanduk ini atau tombol di bawah untuk mengelola data pada halaman monitoring:
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach ($unfilledShips as $unfilledShip)
+                    <span class="badge bg-white text-dark border border-danger-subtle fw-semibold py-2 px-3 d-inline-flex align-items-center gap-2" style="border-radius: 10px; font-size: 0.82rem; box-shadow: 0 2px 5px rgba(0,0,0,0.03); border: 1px solid #fecaca !important;">
+                        <i class="bi bi-ship text-danger"></i>
+                        <span>{{ $unfilledShip->nama_kapal }}</span>
+                        <small class="text-danger fw-normal">({{ $unfilledShip->kode_vessel }})</small>
+                    </span>
+                @endforeach
+            </div>
+            <div class="text-end">
+                <a href="{{ route('pertamina.monitoring') }}" class="btn btn-danger btn-sm px-3 fw-semibold" style="border-radius: 8px; font-size: 0.8rem; background-color: var(--pertamina-red); border-color: var(--pertamina-red);">
+                    <i class="bi bi-eye-fill me-1"></i> Buka Halaman Monitoring
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
 <!-- STAT CARDS -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card-modern stat-card">
             <div class="d-flex justify-content-between align-items-center">
-                <div><div class="stat-label">Total Kapal</div><div class="stat-value stat-value-animate" data-target="{{ $totalKapal }}">{{ $totalKapal }}</div></div>
+                @php
+                    $formattedTotalKapal = number_format($totalKapal, 0, ',', '.');
+                @endphp
+                <div><div class="stat-label">Total Kapal</div><div class="stat-value stat-value-animate" data-target="{{ $formattedTotalKapal }}">{{ $formattedTotalKapal }} <small class="text-muted" style="font-size:0.8rem">Unit</small></div></div>
                 <div class="stat-icon" style="background:var(--pertamina-blue-light);color:var(--pertamina-blue)">
                     <i class="bi bi-ship fs-4"></i>
                 </div>
@@ -34,7 +100,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="stat-label">Logbook Bulan Ini</div>
-                    <div class="stat-value text-success" style="font-size: 1.6rem;">{{ $logbookBulanIni }} <small class="text-muted fs-6">/ {{ $totalTargetBulanIni }}</small></div>
+                    <div class="stat-value text-success" style="font-size: 1.6rem;">{{ number_format($logbookBulanIni, 0, ',', '.') }} <small class="text-muted fs-6">/ {{ number_format($totalTargetBulanIni, 0, ',', '.') }} Logbook</small></div>
                 </div>
                 <div class="stat-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-journal-check"></i></div>
             </div>
@@ -43,7 +109,10 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card-modern stat-card stat-yellow">
             <div class="d-flex justify-content-between align-items-center">
-                <div><div class="stat-label">Kapal dengan Selisih</div><div class="stat-value stat-value-animate" data-target="{{ $kapalSelisihCount }}">{{ $kapalSelisihCount }}</div></div>
+                @php
+                    $formattedKapalSelisih = number_format($kapalSelisihCount, 0, ',', '.');
+                @endphp
+                <div><div class="stat-label">Kapal dengan Selisih</div><div class="stat-value stat-value-animate" data-target="{{ $formattedKapalSelisih }}">{{ $formattedKapalSelisih }} <small class="text-muted" style="font-size:0.8rem">Unit</small></div></div>
                 <div class="stat-icon" style="background:#fef3c7;color:#b45309"><i class="bi bi-exclamation-triangle-fill"></i></div>
             </div>
         </div>
@@ -51,7 +120,10 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card-modern stat-card stat-orange">
             <div class="d-flex justify-content-between align-items-center">
-                <div><div class="stat-label">Total Konsumsi FO</div><div class="stat-value stat-value-animate" data-target="{{ $totalKonsumsiFO }}">{{ number_format($totalKonsumsiFO, 0, ',', '.') }} <small class="text-muted" style="font-size:0.8rem">L</small></div></div>
+                @php
+                    $formattedTotalKonsumsiFO = (floor($totalKonsumsiFO) == $totalKonsumsiFO) ? number_format($totalKonsumsiFO, 0, ',', '.') : number_format($totalKonsumsiFO, 2, ',', '.');
+                @endphp
+                <div><div class="stat-label">Total Konsumsi FO</div><div class="stat-value stat-value-animate" data-target="{{ $formattedTotalKonsumsiFO }}">{{ $formattedTotalKonsumsiFO }} <small class="text-muted" style="font-size:0.8rem">Liter</small></div></div>
                 <div class="stat-icon" style="background:#ffedd5;color:#ea580c"><i class="bi bi-fuel-pump"></i></div>
             </div>
         </div>
@@ -112,8 +184,8 @@
         <div class="card-modern chart-card h-100">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
-                    <div class="chart-title"><i class="bi bi-pie-chart me-1 text-pertamina-blue"></i> Pengisian Logbook Bulan Ini</div>
-                    <div class="chart-subtitle mb-0">Persentase pengisian logbook (Bulan {{ $months[$c3_month] }} {{ $c3_year }})</div>
+                    <div class="chart-title"><i class="bi bi-pie-chart me-1 text-pertamina-blue"></i> Status Pengisian Logbook Kapal</div>
+                    <div class="chart-subtitle mb-0">Persentase status pelaporan kapal (Bulan {{ $months[$c3_month] }} {{ $c3_year }})</div>
                 </div>
                 <div class="d-flex gap-1">
                     <select class="form-select form-select-sm filter-c3-month border-primary" style="width: 90px; font-size: 0.72rem; border-radius: 6px;">
@@ -196,9 +268,12 @@
                         <td>
                             @if ($ship->logbooks_count > 0)
                                 @if ($ship->total_discrepancy > 0)
-                                    <span class="badge bg-danger text-white"><i class="bi bi-exclamation-triangle-fill me-1"></i>Selisih {{ number_format($ship->total_discrepancy) }} L</span>
+                                    @php
+                                        $formattedDiscrepancy = (floor($ship->total_discrepancy) == $ship->total_discrepancy) ? number_format($ship->total_discrepancy, 0, ',', '.') : number_format($ship->total_discrepancy, 2, ',', '.');
+                                    @endphp
+                                    <span class="badge bg-danger text-white"><i class="bi bi-exclamation-triangle-fill me-1"></i>Selisih {{ $formattedDiscrepancy }} Liter</span>
                                 @else
-                                    <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>Sesuai (0 L)</span>
+                                    <span class="badge bg-success text-white"><i class="bi bi-patch-check-fill me-1"></i>Sesuai (0 Liter)</span>
                                   @endif
                             @else
                                 <span class="text-muted">—</span>
@@ -223,7 +298,7 @@
     Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
 
     // Tooltip Config Helper
-    const tooltipConfig = (suffix = ' L') => ({
+    const tooltipConfig = (suffix = ' Liter') => ({
         backgroundColor: 'rgba(15, 23, 42, 0.9)',
         titleFont: { size: 12, weight: 'bold', family: "'Poppins', sans-serif" },
         bodyFont: { size: 11, family: "'Segoe UI', sans-serif" },
@@ -291,7 +366,7 @@
             maintainAspectRatio: false, 
             plugins: { 
                 legend: { display: false },
-                tooltip: tooltipConfig(' L')
+                tooltip: tooltipConfig(' Liter')
             }, 
             scales: { 
                 y: { grid: { color: '#f1f5f9' } }, 
@@ -304,8 +379,8 @@
     new Chart(document.getElementById('pieChartStatus'), {
         type: 'doughnut',
         data: {
-            labels: ['Sudah Mengisi', 'Belum Mengisi'],
-            datasets: [{ data: @json($statusPercentages), backgroundColor: ['#15803d', '#cbd5e1'], borderWidth: 0, hoverOffset: 6 }]
+            labels: ['Selesai', 'Belum Lengkap', 'Belum Mengisi'],
+            datasets: [{ data: @json($statusPercentages), backgroundColor: ['#15803d', '#f59e0b', '#cbd5e1'], borderWidth: 0, hoverOffset: 6 }]
         },
         options: { 
             responsive: true, 
@@ -394,5 +469,33 @@
     document.querySelectorAll('.filter-c1-year, .filter-c2-month, .filter-c2-year, .filter-c3-month, .filter-c3-year, .filter-c4-month, .filter-c4-year').forEach(el => {
         el.addEventListener('change', reloadWithFilters);
     });
+
+    // Unfilled ships banner click handler
+    const unfilledHeader = document.getElementById('unfilledShipsHeader');
+    const unfilledCollapseEl = document.getElementById('unfilledShipsCollapse');
+    const unfilledChevron = document.getElementById('unfilledShipsChevron');
+    
+    if (unfilledHeader && unfilledCollapseEl) {
+        const bsCollapse = new bootstrap.Collapse(unfilledCollapseEl, { toggle: false });
+        
+        unfilledHeader.addEventListener('click', function() {
+            const isOpen = unfilledCollapseEl.classList.contains('show');
+            if (!isOpen) {
+                bsCollapse.show();
+                if (unfilledChevron) unfilledChevron.style.transform = 'rotate(180deg)';
+            } else {
+                // Second click navigates to monitoring page
+                window.location.href = "{{ route('pertamina.monitoring') }}";
+            }
+        });
+        
+        // Listen to bootstrap collapse events to keep chevron in sync
+        unfilledCollapseEl.addEventListener('hidden.bs.collapse', function() {
+            if (unfilledChevron) unfilledChevron.style.transform = 'rotate(0deg)';
+        });
+        unfilledCollapseEl.addEventListener('shown.bs.collapse', function() {
+            if (unfilledChevron) unfilledChevron.style.transform = 'rotate(180deg)';
+        });
+    }
 </script>
 @endpush

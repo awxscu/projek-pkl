@@ -177,13 +177,17 @@ class DatabaseSeeder extends Seeder
 
         $crew = User::find('AK001');
         if ($crew) {
-            $crew->update(['nama_user' => 'Ahmad Wijaya']);
+            $crew->update([
+                'nama_user' => 'Ahmad Wijaya',
+                'id_perusahaan' => 'P001',
+            ]);
         } else {
             User::create([
                 'id_user' => 'AK001',
                 'nama_user' => 'Ahmad Wijaya',
                 'password' => Hash::make('password'),
                 'role' => 'awak_kapal',
+                'id_perusahaan' => 'P001',
             ]);
         }
 
@@ -200,15 +204,20 @@ class DatabaseSeeder extends Seeder
         for ($i = 3; $i <= 9; $i++) {
             $userId = 'AK00' . ($i - 1);
             $randomName = $randomNames[$i] ?? 'Crew Member';
+            $companyId = 'P' . sprintf('%03d', ($i - 1)); // AK002 gets P002, etc.
             $otherCrew = User::find($userId);
             if ($otherCrew) {
-                $otherCrew->update(['nama_user' => $randomName]);
+                $otherCrew->update([
+                    'nama_user' => $randomName,
+                    'id_perusahaan' => $companyId,
+                ]);
             } else {
                 User::create([
                     'id_user' => $userId,
                     'nama_user' => $randomName,
                     'password' => Hash::make('password'),
                     'role' => 'awak_kapal',
+                    'id_perusahaan' => $companyId,
                 ]);
             }
         }

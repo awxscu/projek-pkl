@@ -132,6 +132,9 @@ class PertaminaController extends Controller
                 $kapalSelisihCount++;
             }
         }
+        
+        // Sort ships so that the ones with the lowest logbook entries (unfilled/incomplete) are at the top
+        $ships = $ships->sortBy('logbooks_count');
 
         // Chart 1: Jumlah pengisian logbook tiap bulannya di tahun terpilih (Horizontal Bar Chart)
         $monthlyInputs = [];
@@ -152,15 +155,33 @@ class PertaminaController extends Controller
             })->sum('total');
         }
 
-        // Chart 3: Persentase Pengisian Logbook Bulan Ini (c3_month, c3_year)
+        // Chart 3: Persentase Status Pengisian Kapal Bulan Ini (c3_month, c3_year)
         $c3_days = cal_days_in_month(CAL_GREGORIAN, (int)$c3_month, (int)$c3_year);
-        $totalTargetC3 = $totalKapal * $c3_days;
-        $logbookC3Count = Logbook::whereMonth('tanggal_pencatatan', $c3_month)
-            ->whereYear('tanggal_pencatatan', $c3_year)
-            ->count();
+        
+        $selesaiCount = 0;
+        $belumLengkapCount = 0;
+        $belumMengisiCount = 0;
+        
+        $shipsC3 = Kapal::all();
+        foreach ($shipsC3 as $ship) {
+            $logCount = Logbook::where('kode_vessel', $ship->kode_vessel)
+                ->whereMonth('tanggal_pencatatan', $c3_month)
+                ->whereYear('tanggal_pencatatan', $c3_year)
+                ->count();
+                
+            if ($logCount == 0) {
+                $belumMengisiCount++;
+            } elseif ($logCount < $c3_days) {
+                $belumLengkapCount++;
+            } else {
+                $selesaiCount++;
+            }
+        }
+        
         $statusPercentages = [
-            $totalTargetC3 > 0 ? round(($logbookC3Count / $totalTargetC3) * 100) : 0,
-            $totalTargetC3 > 0 ? round((max(0, $totalTargetC3 - $logbookC3Count) / $totalTargetC3) * 100) : 0
+            $totalKapal > 0 ? round(($selesaiCount / $totalKapal) * 100) : 0,
+            $totalKapal > 0 ? round(($belumLengkapCount / $totalKapal) * 100) : 0,
+            $totalKapal > 0 ? round(($belumMengisiCount / $totalKapal) * 100) : 0
         ];
 
         // Chart 4: Perangkingan perusahaan paling rajin mengisi logbook pada bulan terpilih (c4_month, c4_year)
@@ -217,7 +238,11 @@ class PertaminaController extends Controller
         $depots = \App\Models\Ftit::orderBy('nama_ftit', 'asc')->get();
         $companies = \App\Models\Perusahaan::orderBy('nama_perusahaan', 'asc')->get();
 
-        $query = Kapal::with(['perusahaan', 'ftit', 'depots']);
+        $query = Kapal::with(['perusahaan', 'ftit', 'depots'])
+            ->withCount(['logbooks' => function($q) use ($month, $year) {
+                $q->whereMonth('tanggal_pencatatan', $month)->whereYear('tanggal_pencatatan', $year);
+            }])
+            ->orderBy('logbooks_count', 'asc');
         
         if ($ft_it) {
             $query->whereHas('depots', function($q) use ($ft_it) {

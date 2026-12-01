@@ -28,7 +28,12 @@ class AwakController extends Controller
         $vesselCode = session('active_vessel_code') ?? ($latestLog ? $latestLog->kode_vessel : null);
         $vessel = $vesselCode ? Kapal::find($vesselCode) : null;
         if (!$vessel) {
-            $vessel = Kapal::first();
+            if ($user && $user->id_perusahaan) {
+                $vessel = Kapal::where('id_perusahaan', $user->id_perusahaan)->first();
+            }
+            if (!$vessel) {
+                $vessel = Kapal::first();
+            }
         }
 
         // Logbook terisi dari 1 Januari sampai hari ini
@@ -117,12 +122,19 @@ class AwakController extends Controller
 
     public function createLogbook(Request $request)
     {
-        $vessels = Kapal::with('perusahaan')->get();
+        $user = Auth::user();
+        
+        $vesselsQuery = Kapal::with('perusahaan');
+        if ($user && $user->id_perusahaan) {
+            $vesselsQuery->where('id_perusahaan', $user->id_perusahaan);
+        }
+        $vessels = $vesselsQuery->get();
+        
         $companies = \App\Models\Perusahaan::orderBy('nama_perusahaan', 'asc')->get();
         $voyageId = $request->query('voyage_id');
         $selectedVoyage = null;
         
-        return view('awak.logbook.create', compact('vessels', 'companies', 'selectedVoyage', 'voyageId'));
+        return view('awak.logbook.create', compact('vessels', 'companies', 'selectedVoyage', 'voyageId', 'user'));
     }
 
     public function storeLogbook(Request $request)
@@ -264,7 +276,12 @@ class AwakController extends Controller
         $vesselCode = session('active_vessel_code') ?? ($latestLog ? $latestLog->kode_vessel : null);
         $vessel = $vesselCode ? Kapal::find($vesselCode) : null;
         if (!$vessel) {
-            $vessel = Kapal::first();
+            if ($user && $user->id_perusahaan) {
+                $vessel = Kapal::where('id_perusahaan', $user->id_perusahaan)->first();
+            }
+            if (!$vessel) {
+                $vessel = Kapal::first();
+            }
         }
 
         return view('awak.profil', compact('user', 'vessel', 'latestLog'));
@@ -277,7 +294,13 @@ class AwakController extends Controller
             ->where('id_user', $user->id_user)
             ->orderBy('tanggal_logbook', 'desc')
             ->get();
-        $vessels = Kapal::orderBy('nama_kapal', 'asc')->get();
+            
+        $vesselsQuery = Kapal::orderBy('nama_kapal', 'asc');
+        if ($user && $user->id_perusahaan) {
+            $vesselsQuery->where('id_perusahaan', $user->id_perusahaan);
+        }
+        $vessels = $vesselsQuery->get();
+        
         return view('awak.upload-pdf', compact('dokumen', 'vessels'));
     }
 

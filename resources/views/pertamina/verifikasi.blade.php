@@ -13,7 +13,10 @@
     <div class="col-md-6">
         <div class="card-modern stat-card stat-green">
             <div class="d-flex justify-content-between align-items-center">
-                <div><div class="stat-label">Total Logbook Masuk</div><div class="stat-value stat-value-animate" id="stat-verified" data-target="{{ $statVerified }}">{{ $statVerified }}</div></div>
+                @php
+                    $formattedStatVerified = number_format($statVerified, 0, ',', '.');
+                @endphp
+                <div><div class="stat-label">Total Logbook Masuk</div><div class="stat-value stat-value-animate" id="stat-verified" data-target="{{ $formattedStatVerified }}">{{ $formattedStatVerified }} <small class="text-muted" style="font-size:0.8rem">Logbook</small></div></div>
                 <div class="stat-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-journal-check"></i></div>
             </div>
         </div>
@@ -21,7 +24,7 @@
     <div class="col-md-6">
         <div class="card-modern stat-card">
             <div class="d-flex justify-content-between align-items-center">
-                <div><div class="stat-label">Total Kapal Aktif</div><div class="stat-value stat-value-animate" id="stat-pending" data-target="8">8</div></div>
+                <div><div class="stat-label">Total Kapal Aktif</div><div class="stat-value stat-value-animate" id="stat-pending" data-target="8">8 <small class="text-muted" style="font-size:0.8rem">Unit</small></div></div>
                 <div class="stat-icon" style="background:var(--pertamina-blue-light);color:var(--pertamina-blue)"><i class="bi bi-ship"></i></div>
             </div>
         </div>
@@ -54,7 +57,7 @@
                         <td>{{ $log->kapal->nama_kapal }} ({{ $log->kode_vessel }})</td>
                         <td>{{ $log->user ? $log->user->nama_user : '—' }}</td>
                         <td>{{ $log->tanggal_pencataan->format('d/m/Y') }}</td>
-                        <td><strong>{{ $fo_cons }} L</strong></td>
+                        <td><strong>{{ (floor($fo_cons) == $fo_cons) ? number_format($fo_cons, 0, ',', '.') : number_format($fo_cons, 2, ',', '.') }} Liter</strong></td>
                         <td>{{ $log->catatan ?: '—' }}</td>
                         <td>
                             <div class="d-flex gap-1">
@@ -184,14 +187,20 @@
                 document.getElementById('detail_awak').textContent = awak;
                 document.getElementById('detail_catatan').textContent = catatan;
 
+                function formatNumberId(val) {
+                    const num = parseFloat(val);
+                    if (isNaN(num)) return '0';
+                    return (Math.floor(num) === num) ? num.toLocaleString('id-ID') : num.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+                }
+
                 // Load FO fuel data
-                document.getElementById(`fo_kemarin`).textContent = this.getAttribute(`data-fo-kemarin`) + ' L';
-                document.getElementById(`fo_induk`).textContent = this.getAttribute(`data-fo-induk`) + ' L';
-                document.getElementById(`fo_bantu`).textContent = this.getAttribute(`data-fo-bantu`) + ' L';
-                document.getElementById(`fo_lain`).textContent = this.getAttribute(`data-fo-lain`) + ' L';
-                document.getElementById(`fo_tambah`).textContent = this.getAttribute(`data-fo-tambah`) + ' L';
-                document.getElementById(`fo_jumlah`).textContent = this.getAttribute(`data-fo-jumlah`) + ' L';
-                document.getElementById(`fo_sekarang`).textContent = this.getAttribute(`data-fo-sekarang`) + ' L';
+                document.getElementById(`fo_kemarin`).textContent = formatNumberId(this.getAttribute(`data-fo-kemarin`)) + ' Liter';
+                document.getElementById(`fo_induk`).textContent = formatNumberId(this.getAttribute(`data-fo-induk`)) + ' Liter';
+                document.getElementById(`fo_bantu`).textContent = formatNumberId(this.getAttribute(`data-fo-bantu`)) + ' Liter';
+                document.getElementById(`fo_lain`).textContent = formatNumberId(this.getAttribute(`data-fo-lain`)) + ' Liter';
+                document.getElementById(`fo_tambah`).textContent = formatNumberId(this.getAttribute(`data-fo-tambah`)) + ' Liter';
+                document.getElementById(`fo_jumlah`).textContent = formatNumberId(this.getAttribute(`data-fo-jumlah`)) + ' Liter';
+                document.getElementById(`fo_sekarang`).textContent = formatNumberId(this.getAttribute(`data-fo-sekarang`)) + ' Liter';
 
                 detailModal.show();
             });

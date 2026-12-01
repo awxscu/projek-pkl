@@ -543,6 +543,7 @@
             }))
             .then(data => {
                 if (data.success) {
+                    const dynamicCompany = data.data.perusahaan ? data.data.perusahaan.nama_perusahaan : '';
                     let ftitNama = '—';
                     let ftitIds = '';
                     if (data.data.depots && data.data.depots.length > 0) {

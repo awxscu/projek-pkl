@@ -81,15 +81,18 @@
                 @php
                     $fo = $log->detailPemakaians->where('id_jenis', 2)->first() ?? new \App\Models\DetailPemakaian();
                     $fo_cons = $fo->total ?: ($fo->motor_induk + $fo->motor_bantu + $fo->lain_lain);
+                    $formattedFoCons = (floor($fo_cons) == $fo_cons) ? number_format($fo_cons, 0, ',', '.') : number_format($fo_cons, 2, ',', '.');
+                    $fo_sekarang = $fo->jumlah_sekarang ?: 0;
+                    $formattedFoSekarang = (floor($fo_sekarang) == $fo_sekarang) ? number_format($fo_sekarang, 0, ',', '.') : number_format($fo_sekarang, 2, ',', '.');
                 @endphp
                 <tr id="row-{{ $log->id_logbook }}" data-kapal="{{ $log->kapal->nama_kapal }}" data-tanggal="{{ $log->tanggal_pencataan->format('d') }}" data-bulan="{{ $log->tanggal_pencataan->format('m') }}" data-tahun="{{ $log->tanggal_pencataan->format('Y') }}">
                     <td>{{ $log->tanggal_pencataan->format('d/m/Y') }}</td>
                     <td><strong>{{ $log->kapal->nama_kapal ?? $log->kode_vessel }}</strong></td>
                     <td>
-                         <span class="badge bg-danger" id="fo-badge-{{ $log->id_logbook }}">FO: {{ $fo_cons }} L</span>
+                         <span class="badge bg-danger" id="fo-badge-{{ $log->id_logbook }}">FO: {{ $formattedFoCons }} Liter</span>
                     </td>
                     <td>
-                        <strong id="fo-sekarang-{{ $log->id_logbook }}">{{ $fo->jumlah_sekarang }} L</strong>
+                        <strong id="fo-sekarang-{{ $log->id_logbook }}">{{ $formattedFoSekarang }} Liter</strong>
                     </td>
                     <td>{{ $log->catatan ?: '—' }}</td>
                     <td class="text-center">
@@ -183,15 +186,24 @@
                             </tr>
                         </thead>
                         <tbody class="text-center">
+                            @php
+                                $sisa_kemarin = $fo->sisa_kemarin ?: 0;
+                                $motor_induk = $fo->motor_induk ?: 0;
+                                $motor_bantu = $fo->motor_bantu ?: 0;
+                                $lain_lain = $fo->lain_lain ?: 0;
+                                $ditambah = $fo->ditambah ?: 0;
+                                $jumlah_sekarang = $fo->jumlah_sekarang ?: 0;
+                                $sisa_sekarang = $fo->sisa_sekarang ?: 0;
+                            @endphp
                             <tr>
                                 <td class="fw-semibold text-start">Fuel Oil (FO)</td>
-                                <td>{{ $fo->sisa_kemarin ?: 0 }} L</td>
-                                <td>{{ $fo->motor_induk ?: 0 }} L</td>
-                                <td>{{ $fo->motor_bantu ?: 0 }} L</td>
-                                <td>{{ $fo->lain_lain ?: 0 }} L</td>
-                                <td>{{ $fo->ditambah ?: 0 }} L</td>
-                                <td class="fw-bold text-pertamina-red">{{ $fo->jumlah_sekarang ?: 0 }} L</td>
-                                <td class="fw-bold text-danger">{{ $fo->sisa_sekarang ?: 0 }} L</td>
+                                <td>{{ (floor($sisa_kemarin) == $sisa_kemarin) ? number_format($sisa_kemarin, 0, ',', '.') : number_format($sisa_kemarin, 2, ',', '.') }} Liter</td>
+                                <td>{{ (floor($motor_induk) == $motor_induk) ? number_format($motor_induk, 0, ',', '.') : number_format($motor_induk, 2, ',', '.') }} Liter</td>
+                                <td>{{ (floor($motor_bantu) == $motor_bantu) ? number_format($motor_bantu, 0, ',', '.') : number_format($motor_bantu, 2, ',', '.') }} Liter</td>
+                                <td>{{ (floor($lain_lain) == $lain_lain) ? number_format($lain_lain, 0, ',', '.') : number_format($lain_lain, 2, ',', '.') }} Liter</td>
+                                <td>{{ (floor($ditambah) == $ditambah) ? number_format($ditambah, 0, ',', '.') : number_format($ditambah, 2, ',', '.') }} Liter</td>
+                                <td class="fw-bold text-pertamina-red">{{ (floor($jumlah_sekarang) == $jumlah_sekarang) ? number_format($jumlah_sekarang, 0, ',', '.') : number_format($jumlah_sekarang, 2, ',', '.') }} Liter</td>
+                                <td class="fw-bold text-danger">{{ (floor($sisa_sekarang) == $sisa_sekarang) ? number_format($sisa_sekarang, 0, ',', '.') : number_format($sisa_sekarang, 2, ',', '.') }} Liter</td>
                             </tr>
                         </tbody>
                     </table>
@@ -239,13 +251,13 @@
                     <div class="mb-4">
                         <!-- SISA KEMARIN -->
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Sisa Kemarin (L)</label>
+                            <label class="form-label small fw-bold">Sisa Kemarin (Liter)</label>
                             <input type="number" class="form-control form-control-sm" id="edit_fo_kemarin" required>
                         </div>
 
                         <!-- PENGGUNAAN -->
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark d-block">Penggunaan (L)</label>
+                            <label class="form-label small fw-bold text-dark d-block">Penggunaan (Liter)</label>
                             <div class="row g-2">
                                 <div class="col-3">
                                     <label for="edit_fo_induk" class="form-label xx-small text-muted" style="font-size: 0.75rem;">Mesin Induk</label>
@@ -268,19 +280,19 @@
 
                         <!-- SISA SEKARANG -->
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Sisa Sekarang (L)</label>
+                            <label class="form-label small fw-bold">Sisa Sekarang (Liter)</label>
                             <input type="number" class="form-control form-control-sm fw-bold text-danger" id="edit_fo_sekarang" required>
                         </div>
 
                         <!-- DITAMBAH -->
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Ditambah (L)</label>
+                            <label class="form-label small fw-bold">Ditambah (Liter)</label>
                             <input type="number" class="form-control form-control-sm" id="edit_fo_tambah" required>
                         </div>
 
                         <!-- JUMLAH SEKARANG -->
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-pertamina-red">Jumlah Sekarang (L)</label>
+                            <label class="form-label small fw-bold text-pertamina-red">Jumlah Sekarang (Liter)</label>
                             <input type="number" class="form-control form-control-sm fw-bold text-pertamina-red" id="edit_fo_jumlah" required>
                         </div>
                     </div>
@@ -387,8 +399,8 @@
                     const foTotal = parseFloat(document.getElementById('edit_fo_total').value) || 0;
 
                     // Update DOM values
-                    document.getElementById(`fo-badge-${id}`).textContent = `FO: ${foTotal} L`;
-                    document.getElementById(`fo-sekarang-${id}`).textContent = `${foJumlah} L`;
+                    document.getElementById(`fo-badge-${id}`).textContent = `FO: ${foTotal} Liter`;
+                    document.getElementById(`fo-sekarang-${id}`).textContent = `${foJumlah} Liter`;
 
                     // Update button data attributes
                     const btn = document.querySelector(`.edit-logbook-btn[data-id="${id}"]`);
